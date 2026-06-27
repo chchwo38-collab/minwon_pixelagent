@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Agent Monitoring</title>
+    <style>
+        canvas { border: 2px solid #333; border-radius: 10px; }
+        body { text-align: center; font-family: sans-serif; }
+    </style>
+</head>
+<body>
+    <h1>멀티 에이전트 실시간 처리 시스템</h1>
+    <canvas id="canvas" width="850" height="400"></canvas>
+    <br>
+    <button onclick="socket.emit('start')" style="padding:10px 20px; font-size:16px;">작업 시작</button>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const agents = {};
+
+        socket.on('agent_update', (data) => {
+            agents[data.agent] = data;
+            draw();
+        });
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let name in agents) {
+                let a = agents[name];
+                ctx.fillStyle = a.color;
+                ctx.beginPath();
+                ctx.arc(a.x, a.y, 40, 0, Math.PI*2);
+                ctx.fill();
+                ctx.fillStyle = "black";
+                ctx.fillText(name, a.x - 15, a.y - 50);
+                ctx.fillText(a.status, a.x - 20, a.y + 60);
+            }
+        }
+    </script>
+</body>
+</html>
